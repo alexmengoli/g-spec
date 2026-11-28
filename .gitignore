@@ -1,0 +1,4 @@
+/.venv/
+/.test-work/
+__pycache__/
+

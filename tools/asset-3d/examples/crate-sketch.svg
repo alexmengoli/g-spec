@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="200" viewBox="0 0 340 200">
+  <rect width="340" height="200" fill="#faf5ed"/>
+  <path d="M40 72L104 35H284L220 72Z" fill="#d49961" stroke="#4a3421"/>
+  <path d="M220 72L284 35V125L220 162Z" fill="#90623a" stroke="#4a3421"/>
+  <path d="M40 72H220V162H40Z" fill="#b27b46" stroke="#4a3421"/>
+  <path d="M40 90H220L284 53M40 174H220M40 170V178M220 170V178" fill="none" stroke="#4a3421"/>
+  <text x="106" y="191" fill="#4a3421">2 m</text>
+  <text x="238" y="174" fill="#4a3421">1 m deep</text>
+  <text x="8" y="121" fill="#4a3421">1 m</text>
+  <text x="111" y="58" fill="#4a3421">Separate lid</text>
+</svg>
