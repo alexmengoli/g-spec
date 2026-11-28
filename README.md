@@ -4,65 +4,46 @@ g-spec is a project-local Codex workflow for developing games from approved spec
 
 ## Install in a game project
 
-Get a local copy of this repository. Run one of the following blocks from the game project root, with `g-spec` beside the game project. Adjust the source path if needed. The copy stops if a g-spec destination already exists. Existing third-party skills can stay in `.agents/skills/`.
+Download `g-spec-vX.Y.Z.zip` from the **Assets** section of the latest GitHub Release and extract it. Run the installer from your game project root, using the path to the extracted installer. [Latest release](https://github.com/alexmengoli/g-spec/releases/latest)
 
 ### Windows PowerShell
 
 ```powershell
-$frameworkSource = Resolve-Path -LiteralPath '../g-spec'
-$skillFolders = Get-ChildItem -LiteralPath (Join-Path $frameworkSource 'skills') -Directory
-$installPaths = @('.g-spec/framework') + @($skillFolders | ForEach-Object { ".agents/skills/$($_.Name)" })
-foreach ($installPath in $installPaths) {
-    if (Test-Path -LiteralPath $installPath) { throw "Installation path already exists: $installPath" }
-}
-New-Item -ItemType Directory -Force '.agents/skills', '.g-spec/framework' | Out-Null
-foreach ($skillFolder in $skillFolders) {
-    Copy-Item -LiteralPath $skillFolder.FullName -Destination '.agents/skills' -Recurse -ErrorAction Stop
-}
-foreach ($frameworkItem in 'GUIDE.md', 'templates', 'tools') {
-    Copy-Item -LiteralPath (Join-Path $frameworkSource $frameworkItem) -Destination '.g-spec/framework' -Recurse -ErrorAction Stop
-}
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\path\to\g-spec-v1.0.0\install.ps1"
 ```
 
 ### macOS and Linux
 
 ```sh
-(
-  set -eu
-  framework_source=../g-spec
-  test -f "$framework_source/GUIDE.md"
-  for skill_dir in "$framework_source"/skills/g-spec-*; do
-    test -f "$skill_dir/SKILL.md"
-    target=".agents/skills/${skill_dir##*/}"
-    if [ -e "$target" ] || [ -L "$target" ]; then
-      printf 'Installation path already exists: %s\n' "$target" >&2
-      exit 1
-    fi
-  done
-  if [ -e .g-spec/framework ] || [ -L .g-spec/framework ]; then
-    printf 'Installation path already exists: .g-spec/framework\n' >&2
-    exit 1
-  fi
-  mkdir -p .agents/skills .g-spec/framework
-  cp -R "$framework_source"/skills/g-spec-* .agents/skills/
-  cp -R "$framework_source/GUIDE.md" "$framework_source/templates" "$framework_source/tools" .g-spec/framework/
-)
+sh "/path/to/g-spec-v1.0.0/install.sh"
 ```
 
-Open the game root in Codex. Look for `g-spec-init` in the skill picker (type `$` or use `/skills` in Codex CLI). Reopen the session if the new skills do not appear. Enter **`$g-spec-init` in Codex chat** and describe the game. The skill will save the vision and guide you to `$g-spec-discover`. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills)
+To install from another directory, append `-Destination "C:\path\to\game"` on Windows or `"/path/to/game"` on Linux and macOS. Installation uses your existing shell and needs no administrator access. It installs the skills in `.agents/skills/` and shared resources in `.g-spec/framework/`, with the release tag recorded in `.g-spec/framework/VERSION`.
 
-The source layout in this repository is `skills/` for authoring. Codex discovers the copied manifests and references from `.agents/skills/` in the game project. Their shared materials are under `.g-spec/framework/`. Read [GUIDE.md](GUIDE.md) for the full workflow.
+### Start a new game
+
+Open the game root in Codex, start a fresh session, and enter **`$g-spec-init`** in chat with a short description of the game. Then use `$g-spec-discover` to turn the vision into specifications. [User guide](GUIDE.md)
 
 ## Update or remove
 
-For an update, compare your installed skill folders and framework files with the incoming version. Review local edits and confirm any replacement before copying. Replace only the seven g-spec folders and `.g-spec/framework/`, and refresh the Codex session. Leave game data under `specs/`, `.g-spec/vision.md` and any asset working directory in place.
+To update, extract the new release and run the installer against the same game root. Review any local edits to shipped files before confirming with `y`. The update replaces matching release files and preserves other files, including `specs/`, `.g-spec/vision.md`, assets, game code and unrelated skills. Reopen the Codex session to load the updated skills.
 
-To uninstall, remove only the seven installed g-spec skill folders and `.g-spec/framework/` after preserving any local edits you need. Keep game files, vision and specs. Review the root `AGENTS.md` separately and remove its g-spec rules only if you choose.
+To remove g-spec, first save any local additions you want to keep from the installation folders. Delete `.g-spec/framework/` and the `g-spec-init`, `g-spec-discover`, `g-spec-graybox`, `g-spec-asset`, `g-spec-refine`, `g-spec-status` and `g-spec-change` folders inside `.agents/skills/`. Keep `specs/`, `.g-spec/vision.md`, assets and game code. You can remove g-spec rules from the root `AGENTS.md` separately.
 
 ## Tools and development
 
-- [asset-3d](tools/asset-3d/README.md) uses Blender in background mode. It renders views, inspects scene geometry and exports and reimports GLB or glTF.
-- [asset-2d](tools/asset-2d/README.md) uses Python 3.11+ and Pillow. It reviews raster files, inspects static SVG and exports PNG/SVG. Examples include direct Pillow authoring and a small sprite atlas.
-- The [skill acceptance scenarios](tests/skill-scenarios.md) cover onboarding, approvals, phase dependencies, review and resuming across sessions.
+- The 3D tools use Blender to render views, inspect scene geometry, and export and reimport GLB or glTF. [3D tool guide](tools/asset-3d/README.md)
+- The 2D tools use Python 3.11+ and Pillow to review raster images, inspect SVG and export PNG or SVG. [2D tool guide](tools/asset-2d/README.md)
 
-Neither optional tool is needed to initialize, design or report status. Install a runtime only for the pipeline you intend to use. Tool READMEs include setup, examples and test commands.
+Install the optional tool runtimes yourself when you need them. Run automated asset tests from a source checkout. The source also contains manual skill acceptance scenarios. [Skill scenarios](https://github.com/alexmengoli/g-spec/blob/main/tests/skill-scenarios.md)
+
+## Publish a framework release
+
+Commit and push the release changes, then create and push a stable SemVer tag on that commit. For the first release, use the following commands.
+
+```sh
+git tag -a v1.0.0 -m "g-spec v1.0.0"
+git push origin refs/tags/v1.0.0
+```
+
+GitHub Actions validates the `vMAJOR.MINOR.PATCH` tag and runs the installer and asset-tool tests. After all checks pass, it publishes a GitHub Release with generated notes and attaches `g-spec-v1.0.0.zip`.

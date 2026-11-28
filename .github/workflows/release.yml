@@ -1,0 +1,78 @@
+name: Release g-spec
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ github.ref_name }}
+
+jobs:
+  test:
+    if: ${{ !github.event.deleted }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Validate tag and build release ZIP
+        run: python .github/package_release.py "$RELEASE_TAG"
+        shell: bash
+      - name: Test distribution and installer
+        run: python tests/test_distribution.py "g-spec-$RELEASE_TAG.zip"
+        shell: bash
+      - name: Test 2D asset tools
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install -r tools/asset-2d/requirements.txt
+          python -m unittest discover -v -s tools/asset-2d/tests
+      - name: Test 3D asset tools
+        if: runner.os == 'Linux'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl-mesa0 libgl1-mesa-dri xvfb xauth
+          blender=blender-5.0.0-linux-x64
+          base_url=https://mirror.blender.org/release/Blender5.0
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --remote-name "$base_url/$blender.tar.xz"
+          curl --fail --silent --show-error --location --retry 3 "$base_url/blender-5.0.0.sha256" \
+            | grep -F "$blender.tar.xz" | sha256sum --check --strict
+          tar -xJf "$blender.tar.xz"
+          cd "$GITHUB_WORKSPACE"
+          export BLENDER_BIN="$RUNNER_TEMP/$blender/blender"
+          test -x "$BLENDER_BIN"
+          xvfb-run -a python -m unittest discover -v -s tools/asset-3d/tests
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: distribution
+          path: g-spec-${{ env.RELEASE_TAG }}.zip
+          if-no-files-found: error
+
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" "g-spec-$RELEASE_TAG.zip" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

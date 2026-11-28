@@ -1,0 +1,126 @@
+"""Check the release ZIP and exercise its installer from outside the source tree."""
+
+import os
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+SKILLS = {f"g-spec-{name}" for name in ("init", "discover", "graybox", "asset", "refine", "status", "change")}
+FRAMEWORK = Path(".g-spec/framework")
+
+
+class DistributionTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory(prefix="g-spec release test ")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.release = self.root / ARCHIVE.stem
+        self.version = ARCHIVE.stem.removeprefix("g-spec-")
+        self.game = self.root / "game [test]"
+        self.game.mkdir()
+        subprocess.run(["git", "init", "--quiet", str(self.game)], check=True)
+
+    def install(self, answer="", *, explicit=False, ok=True):
+        shell = os.environ.get("G_SPEC_TEST_SH")
+        if os.name == "nt" and not shell:
+            command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                       str(self.release / "install.ps1")]
+        else:
+            command = [shell or "sh", (self.release / "install.sh").as_posix()]
+        if explicit:
+            if os.name == "nt" and not shell:
+                command.append("-Destination")
+            command.append(self.game.name)
+        result = subprocess.run(command, cwd=self.root if explicit else self.game, input=answer.encode(),
+                                capture_output=True, timeout=45)
+        output = (result.stdout + result.stderr).decode(errors="replace")
+        self.assertEqual(result.returncode == 0, ok, output)
+        return output
+
+    def test_archive_structure(self):
+        with ZipFile(ARCHIVE) as package:
+            self.assertIsNone(package.testzip())
+            paths = [PurePosixPath(name) for name in package.namelist()]
+            self.assertEqual(len(paths), len(set(paths)))
+            for path in paths:
+                self.assertEqual(path.parts[0], ARCHIVE.stem)
+                self.assertFalse(any(part.startswith(".") or part in {"tests", "__pycache__"} for part in path.parts))
+            files = {path.relative_to(ARCHIVE.stem).as_posix() for path in paths}
+            self.assertEqual({path.split("/")[0] for path in files}, {
+                "README.md", "GUIDE.md", "LICENSE", "VERSION", "install.ps1", "install.sh", "skills", "templates", "tools",
+            })
+            self.assertEqual({path.split("/")[1] for path in files if path.startswith("skills/")}, SKILLS)
+            self.assertLessEqual({
+                *(f"skills/{name}/SKILL.md" for name in SKILLS),
+                "skills/g-spec-discover/references/interview.md",
+                "templates/AGENTS.md", "templates/spec.md", "templates/vision.md",
+                "tools/_asset_paths.py", "tools/_raster.py", "tools/_blend.py",
+                "tools/asset-2d/README.md", "tools/asset-2d/requirements.txt",
+                "tools/asset-2d/preview.py", "tools/asset-2d/inspect.py", "tools/asset-2d/export.py",
+                "tools/asset-3d/README.md", "tools/asset-3d/render.py", "tools/asset-3d/inspect.py", "tools/asset-3d/export.py",
+            }, files)
+            self.assertEqual(package.read(f"{ARCHIVE.stem}/VERSION"), f"{self.version}\n".encode())
+
+    def test_fresh_install_repeat_and_update(self):
+        with ZipFile(ARCHIVE) as package:
+            package.extractall(self.root)
+        self.assertIn("$g-spec-init", self.install())
+        self.assertEqual({path.name for path in (self.game / ".agents/skills").iterdir()}, SKILLS)
+        framework = self.game / FRAMEWORK
+        for source in self.release.rglob("*"):
+            if not source.is_file() or source.name in {"install.ps1", "install.sh"}:
+                continue
+            relative = source.relative_to(self.release)
+            target = (self.game / ".agents" if relative.parts[0] == "skills" else framework) / relative
+            self.assertEqual(target.read_bytes(), source.read_bytes(), relative)
+        guide = framework / "GUIDE.md"
+        for link in re.findall(r"\]\(([^:)]+)\)", guide.read_text(encoding="utf-8")):
+            self.assertTrue((guide.parent / link).is_file(), link)
+        result = subprocess.run([sys.executable, "-S", str(framework / "tools/asset-2d/inspect.py"), "--help"],
+                                cwd=self.game, capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        project_files = {
+            "specs/game.md", ".g-spec/vision.md", ".g-spec/assets-work/draft.png",
+            "assets/sprite.png", "src/game.py", "AGENTS.md", ".agents/skills/other/SKILL.md",
+            ".agents/skills/g-spec-asset/local-notes.md", ".g-spec/framework/tools/local-notes.md",
+        }
+        for name in project_files:
+            path = self.game / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode())
+        guide.write_bytes(b"local edit")
+        self.assertIn("Installation cancelled", self.install("\n", explicit=True))
+        self.assertEqual(guide.read_bytes(), b"local edit")
+        self.assertIn(f"Installed g-spec {self.version}", self.install("y\n", explicit=True))
+        self.assertEqual(guide.read_bytes(), (self.release / "GUIDE.md").read_bytes())
+
+        # Simulate a later release and an older installation without a version marker.
+        (framework / "VERSION").unlink()
+        major, minor, patch = self.version[1:].split(".")
+        update = f"v{major}.{minor}.{int(patch) + 1}"
+        (self.release / "VERSION").write_bytes(f"{update}\n".encode())
+        (self.release / "GUIDE.md").write_bytes(b"updated guide")
+        self.assertIn("Existing g-spec installation", self.install("y\n", explicit=True))
+        self.assertEqual((framework / "VERSION").read_text().strip(), update)
+        self.assertEqual(guide.read_bytes(), b"updated guide")
+        for name in project_files:
+            self.assertEqual((self.game / name).read_bytes(), name.encode())
+
+    def test_conflict_leaves_existing_files_in_place(self):
+        with ZipFile(ARCHIVE) as package:
+            package.extractall(self.root)
+        conflict = self.game / FRAMEWORK / "GUIDE.md"
+        conflict.mkdir(parents=True)
+        self.assertIn("Expected a regular file", self.install("y\n", ok=False))
+        self.assertTrue(conflict.is_dir())
+        self.assertFalse((self.game / ".agents").exists())
+
+
+if __name__ == "__main__":
+    ARCHIVE = Path(sys.argv.pop(1)).resolve()
+    unittest.main(verbosity=2)

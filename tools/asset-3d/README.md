@@ -42,7 +42,7 @@ Use disjoint `ASSET`, `COLLISION` and `PREVIEW` collections (children included).
 
 ## Tests
 
-Run under Python 3.11+. Set `BLENDER_BIN` to the full path when Blender is not on PATH. The integration suite was exercised on Windows with Blender 5.0.0.
+Run from a source checkout under Python 3.11+. Set `BLENDER_BIN` to the full path when Blender is not on PATH. The integration suite was exercised on Windows with Blender 5.0.0.
 
 ```powershell
 $env:BLENDER_BIN = 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe'

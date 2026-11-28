@@ -13,7 +13,6 @@ $assetTools = 'tools/asset-2d'
 & $assetPython "$assetTools/preview.py" --input 'candidate/icon.png' --out-dir 'candidate/views'
 & $assetPython "$assetTools/inspect.py" --input 'candidate/icon.png' --report 'candidate/inspection.json'
 & $assetPython "$assetTools/export.py" --input 'candidate/icon.png' --output 'delivery/icon.png'
-& $assetPython -m unittest discover -s "$assetTools/tests"
 ```
 
 macOS and Linux
@@ -27,10 +26,11 @@ asset_tools=tools/asset-2d
 "$asset_python" "$asset_tools/preview.py" --input candidate/icon.png --out-dir candidate/views
 "$asset_python" "$asset_tools/inspect.py" --input candidate/icon.png --report candidate/inspection.json
 "$asset_python" "$asset_tools/export.py" --input candidate/icon.png --output delivery/icon.png
-"$asset_python" -m unittest discover -s "$asset_tools/tests"
 ```
 
 In an installed project, set the tools path to `.g-spec/framework/tools/asset-2d`. The sequence above demonstrates a fixture. For a real asset, review the candidate and obtain explicit final delivery authorization before exporting from the accepted checkpoint.
+
+From a source checkout, run `python -m unittest discover -s tools/asset-2d/tests` with the virtual environment's Python.
 
 ## Commands
 
