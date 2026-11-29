@@ -15,10 +15,10 @@ Adapt questions to the chosen model. Grid movement needs cell size, adjacency an
 
 ## Shared technical contract
 
-For a game with runtime, define a canonical technical spec covering engine, version, language, platforms, layout, component boundaries, input and messaging conventions, separation of gameplay and presentation, units, axes, import, launch, test and screenshot procedures. Include performance and build targets when relevant. Consumers reference it. Use design-only applicability if implementation is unnecessary.
+Keep existing project conventions in their current home and link to them. Create a technical spec when shared decisions need independent approval. Record only the conventions the selected work relies on, such as engine version, units, input, or how to launch and test. Use design-only applicability if implementation is unnecessary.
 
 ## Art direction
 
-For a visual game, use the art-direction spec as the visual bible. Capture approved styles/references, palette, proportions, silhouette, material, geometry density, lighting, readability and visual scale where relevant.
+Capture only visual choices that affect the current playtest, such as legibility and scale. When final art work enters scope, use one art-direction spec for shared visual choices and references.
 
-Select representative assets before bulk production, usually two or three, or one for a minimal game. Approve each through the asset skill after the graybox gate or an exception. Record approved preview paths in the art-direction spec. Later assets reference these examples. Samples depend only on art-direction design where sufficient. Later assets can depend on sample refinement when ordering matters. Keep aesthetic details deferred where they do not block graybox.
+Before bulk production, choose the fewest representative assets needed to settle the style. Approve them through the asset skill after the graybox gate or an exception. Record approved preview paths in the art-direction spec. Add a sample dependency only when the later work needs the approved example.

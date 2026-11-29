@@ -18,7 +18,7 @@ Use your agent’s skill invocation syntax in chat. You can also ask it to read 
 
 Start with init, then discover. Graybox the chosen specs and approve the integrated prototype. Run asset and refine in dependency order, then approve the integrated final game.
 
-For experimental gameplay, choose the core prototype option in discovery. Authorize a small playable loop, graybox and playtest that scope, then resume discovery before approving the full prototype.
+Start with core discovery when the goal is an early playtest. Authorize a small playable loop, graybox and playtest that scope, then resume discovery before approving the full prototype.
 
 `$g-spec-graybox gameplay/movement` targets one approved spec. `$g-spec-status` shows what remains. Give feedback in natural language. Game specs use short English bullets. Start by describing the game in roughly 10–20 lines.
 
@@ -31,8 +31,26 @@ For experimental gameplay, choose the core prototype option in discovery. Author
 - Record Required decisions that block the current phase, Deferred decisions with a due phase and reason, and explicit Delegation with its limits. Put resolved choices in the owning contract.
 - End with the result, state, checks, any manual review and the next suggested chat command. The user chooses when to invoke it. Commits, pushes and publication require a request.
 
+## Spec size and ownership
+
+- Aim for 20–30 lines total, including front matter. Use only the sections you need.
+- Use one sentence per bullet. Aim for 80 characters and keep prose within 100.
+- Keep literal UI text, translations, quotes and Markdown link destinations intact.
+- Write the rules and the checks. Include a decision only while it affects the work.
+- Keep one current review summary per phase, up to three bullets. Link to the evidence.
+- Before saving, cut repeated rules, commentary and long bullets. Keep the outcome together.
+- For a core prototype, draft only the specs needed for that playtest. Keep later work as short notes until it enters scope. Create separate specs for outcomes that need independent review or contracts shared across features. A single playable room can live in the same spec as its core loop when they are reviewed together.
+- The level owns playable geometry such as routes, clearances, staging areas, and colliders. Give a shared layout with its own playtest a level spec such as `levels/yard-layout`. The campaign owns shift order, difficulty, per-shift placements and route validation. When a campaign uses a shared layout, declare the dependency on the layout phase it consumes.
+- Gameplay owns behavior and physical interfaces. Put the simple shapes needed to test them in that gameplay spec’s implementation. Similarly, use primitives for playable level geometry. Create an asset spec when a final deliverable needs its own production or acceptance, such as an editable forklift model and its game export. Refer to the approved gameplay or level constraints from the asset spec.
+
 ## Readiness and graph checks
 
+- Before writing project data in an initialized project, compare the vision's `project_version` with `.g-spec/framework/VERSION`. If they differ or the project version is missing, follow [the migration steps](migrations/README.md).
+- Match each spec ID to its kebab-case path under `specs/` and keep local IDs stable.
+- Supply both dependency lists. Each edge has `spec` and `phase` keys.
+- Use the `refine` or `asset` executor for refinement and `none` when refinement is N/A.
+- Asset-only specs can skip graybox. A design-only spec still needs an observable check.
+- When using `tunable_parameters`, store `initial`, `min`, `max`, `current` and `unit` per entry.
 - Use `design`, `graybox` and `refinement` nodes per spec. A phase depends on its own design. Refinement also depends on its own graybox when applicable. Include declared phase edges when checking cycles. A declared edge to the same ID, missing node or N/A implementation phase is invalid. Reject malformed metadata, duplicate IDs and conflicting states. A design-only dependency is valid when the approved contract suffices.
 - A phase can start or resume when the target is valid, design is approved, the phase applies, required decisions are resolved, all prerequisites are met, and there is no conflict with the repository or required runtime. A dependency must have approved design or completed implementation as specified.
 - Graybox additionally needs discovery approval or an explicitly authorized experiment or core prototype that names the target. Stay within that scope and verify its dependencies. Refinement needs the appropriate executor, the target’s completed or N/A graybox, and global graybox approval or an explicit exception documented in the vision. These exceptions do not grant a milestone.
@@ -40,8 +58,9 @@ For experimental gameplay, choose the core prototype option in discovery. Author
 ## State and review
 
 - Use `draft → approved` for design on explicit approval. Keep an approved contract active while changes are proposed. If the user withdraws a contract, return it to draft and invalidate the affected results.
+- Use `not_applicable` for phases that do not apply. Explain the reason when it is unclear.
 - An applicable phase proceeds `pending → in_progress → in_review → completed`. Start an implementation by recording `in_progress`. Return to it for a failed review or after an intermediate checkpoint. A material change can take started results to `stale`, then back to `in_progress` for revalidation or implementation. A blocked status is derived.
-- Record actual criterion results, commands and outcomes, relevant files, evidence paths and any remaining manual checks in the spec. If possible, record a Git revision for committed work or a hash of the relevant tested files. Evidence is specific to the material reviewed.
+- Record criterion results and remaining manual checks in the spec. Link to evidence, commands and relevant files where already documented. Identify the reviewed candidate by Git revision or relevant file hashes when available.
 - Use the native game launch and capture procedure for real screenshots. If the environment cannot capture or display them, give a manual review path and keep dependent checks open. Label sketches as such.
 - Mark completed only after all required checks pass and the user explicitly approves the identified phase and result. On resume, verify the candidate still matches that evidence. Rerun checks and review material changes.
 - The user can approve several presented designs or reviewed results together. List each ID, phase, candidate and verification. Save only explicitly approved, sufficiently verified items, and only for the invoking executor. This is a review of existing results. Each implementation still has one target.

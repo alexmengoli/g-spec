@@ -6,7 +6,9 @@ description: Produce one approved g-spec asset through brief, visual sketch, iso
 # Produce an asset
 
 - Find the project root and applicable instructions. Read the target, required contracts, vision, relevant GUIDE sections and applicable approved visual samples. Resolve the literal ID or path. Require `refinement_executor: asset` and refinement readiness, including the global gate or a scoped exception recorded in vision.
-- Resolve open decisions with a brief in the spec. Cover purpose/view, silhouette, palette, references, format and approved destination. For 3D include dimensions/units, orientation, scale, origin/pivot, hierarchy, motion/attachments, material, collision roles, geometry budget and review angles. For 2D include pixel dimensions, safe area, proportions, alpha, compression, variants and atlas layout if used. Record explicit delegation and imported source, author, license and terms. Route approved requirement changes through change.
+- Use the GUIDE's spec size rules. Record only choices that affect this asset's acceptance.
+- Capture relevant visual, technical and delivery constraints. Link to shared conventions.
+- Record delegated choices and source licenses when applicable. Route approved edits through change.
 - Select a real pipeline. Read only its installed factory README when using Blender or Pillow/SVG. Inspect direct authoring code before running it. When the tool or format is unavailable, report the concrete limitation and offer a real source/manual workflow. External tools and downloads need authorization.
 
 ## Sketch and candidate
@@ -19,7 +21,9 @@ description: Produce one approved g-spec asset through brief, visual sketch, iso
 
 ## Resume and delivery
 
-- Record sketch approval, accepted checkpoint, pending candidate, related scripts, inputs, previews and reports, feedback and decision currently pending under Implementation and review. Reopen these exact artifacts on resume and check existence and evidence. Ask which version to recover if the base is uncertain.
+- Keep a short review summary with the accepted base, pending candidate and open decision.
+- Link to approvals, source and evidence. Reopen those artifacts on resume.
+- Ask which version to recover if the base is uncertain.
 - On another iteration return to `in_progress` and start from the accepted source, such as the approved `.blend`. Preserve rejected and accepted files until any authorized cleanup. Follow the GUIDE for bugs, changes, tuning and evidence invalidation.
 - Require explicit final delivery authorization for the accepted candidate. The same response may accept and authorize delivery if both decisions are explicit. Eligible collective approvals identify each already presented candidate and decision individually.
 - Reopen the accepted source and stage export from that state. Independently check the exported artifact, all required metrics and any required engine import. If a relevant attribute changed or a check fails, withhold promotion and completion, fix the issue and review the corrected file.

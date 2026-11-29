@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.1.0 — 2026-11-29
+
+- Start discovery with the smallest playable loop and defer later work.
+- Keep specs short and link review evidence instead of repeating it.
+- Give shared playable layouts a clear owner and build placeholders in graybox.
+- Ship [the 1.0.0 to 1.1.0 migration](migrations/v1.0.0-to-v1.1.0.md).
+- Track project migration separately from the installed framework version.
+
 ## [1.0.0](https://github.com/alexmengoli/g-spec/releases/tag/v1.0.0) — 2026-11-29
 
 - Released seven skills covering project setup, discovery, grayboxing, asset production, refinement, status, and changes to approved specs.

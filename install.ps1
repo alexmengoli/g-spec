@@ -106,6 +106,9 @@ try {
     foreach ($name in 'templates', 'tools') {
         $trees[(Join-Path $sourceRoot $name)] = Join-Path $frameworkPath $name
     }
+    $migrations = Join-Path $sourceRoot 'migrations'
+    $hasMigrations = Test-Path -LiteralPath $migrations -PathType Container
+    if ($hasMigrations) { $trees[$migrations] = Join-Path $frameworkPath 'migrations' }
 
     $files = 'README.md', 'GUIDE.md', 'LICENSE', 'VERSION'
     $mode = 'check'
@@ -131,6 +134,7 @@ try {
     }
 
     Write-Host "Installed g-spec $version in $destinationPath."
+    if ($existing -and $hasMigrations) { Write-Host 'For an initialized project, follow the migration steps under .g-spec/framework/migrations/.' }
     if (!$existing) { Write-Host 'Open the game folder in your coding agent. Invoke $g-spec-init or ask it to follow .agents/skills/g-spec-init/SKILL.md.' }
 } catch {
     throw "g-spec installation failed: $($_.Exception.Message)"

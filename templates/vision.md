@@ -1,5 +1,5 @@
 ---
-framework_version: '1.2'
+project_version: '[installed version]'
 discovery: draft
 graybox_approval: pending
 final_approval: pending

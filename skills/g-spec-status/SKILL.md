@@ -8,6 +8,7 @@ description: Report a g-spec project's current milestone, progress, every spec, 
 `$g-spec-status` has no arguments. Keep this workflow strictly read-only, including on invalid input.
 
 - Find the project root, follow applicable instructions and read the vision approvals. If missing, report uninitialized and suggest `$g-spec-init`.
+- Compare the vision's `project_version` with `.g-spec/framework/VERSION`. If migration is pending, report both versions and point to the next prompt under `.g-spec/framework/migrations/` before suggesting write workflows.
 - Enumerate all Markdown specs under `specs/`. Read their YAML front matter. Use the relevant GUIDE readiness and global review sections. Read body fragments only to understand required decisions, review evidence, applicability or a specific blocker.
 - Verify required metadata, exact canonical IDs, duplicate IDs, allowed states, and executor/applicability consistency. Detect malformed entries, missing references, dependencies on N/A phases, self-dependencies and cycles at phase granularity. Include implicit design and own graybox edges. Identify erroneous files/nodes and suppress false readiness for affected results.
 - For valid records, report design approved / valid specs, graybox completed / applicable graybox, and refinement completed / applicable refinement (including assets). Give each numerator, denominator and percentage, or N/A for zero denominator. Show invalid files separately and never claim completeness if records or dependencies cannot be verified.

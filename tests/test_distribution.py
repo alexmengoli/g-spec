@@ -52,11 +52,12 @@ class DistributionTests(unittest.TestCase):
                 self.assertFalse(any(part.startswith(".") or part in {"tests", "__pycache__"} for part in path.parts))
             files = {path.relative_to(ARCHIVE.stem).as_posix() for path in paths}
             self.assertEqual({path.split("/")[0] for path in files}, {
-                "README.md", "GUIDE.md", "LICENSE", "VERSION", "install.ps1", "install.sh", "skills", "templates", "tools",
+                "README.md", "GUIDE.md", "LICENSE", "VERSION", "install.ps1", "install.sh", "migrations", "skills", "templates", "tools",
             })
             self.assertEqual({path.split("/")[1] for path in files if path.startswith("skills/")}, SKILLS)
             self.assertLessEqual({
                 *(f"skills/{name}/SKILL.md" for name in SKILLS),
+                "migrations/README.md", "migrations/v1.0.0-to-v1.1.0.md",
                 "skills/g-spec-discover/references/interview.md",
                 "templates/AGENTS.md", "templates/spec.md", "templates/vision.md",
                 "tools/_asset_paths.py", "tools/_raster.py", "tools/_blend.py",
@@ -141,7 +142,9 @@ class DistributionTests(unittest.TestCase):
         guide.write_bytes(b"local edit")
         self.assertIn("Installation cancelled", self.install("\n", explicit=True))
         self.assertEqual(guide.read_bytes(), b"local edit")
-        self.assertIn(f"Installed g-spec {self.version}", self.install("y\n", explicit=True))
+        output = self.install("y\n", explicit=True)
+        self.assertIn(f"Installed g-spec {self.version}", output)
+        self.assertIn(".g-spec/framework/migrations/", output)
         self.assertEqual(guide.read_bytes(), (self.release / "GUIDE.md").read_bytes())
 
         # Simulate a later release and an older installation without a version marker.

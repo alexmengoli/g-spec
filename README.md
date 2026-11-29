@@ -45,7 +45,7 @@ The player pushes crates onto switches to unlock the exit.
 I want to playtest a single room and decide whether the game needs an undo button.
 ```
 
-Then invoke `g-spec-discover`. The agent asks about the rules, controls, and technical choices, then drafts specs for you to review. Choose the core prototype option if you want to playtest a small loop before finishing discovery. Once you approve that scope, the agent suggests a ready spec to implement, such as `$g-spec-graybox gameplay/crate-pushing`. Use `$g-spec-status` whenever you want to see the next available step.
+Then invoke `g-spec-discover`. For an early playtest, start with core discovery. The agent drafts only the specs needed for the playable loop. Once you approve that scope, it suggests a ready spec to implement, such as `$g-spec-graybox gameplay/crate-pushing`. Use `$g-spec-status` whenever you want to see the next available step.
 
 ## Workflow
 
@@ -72,7 +72,9 @@ The installer puts the skills in `.agents/skills/` and shared resources in `.g-s
 
 ## Update or uninstall
 
-To update, run the same command again from your game folder in an interactive terminal. Save any local edits to shipped files before confirming with `y`. The installer replaces matching release files and preserves game code, assets, specs, the vision, and unrelated skills. Open a fresh session with your coding agent to load the updated skills.
+Before your first migration, note the installed version in `.g-spec/framework/VERSION`. To update, run the install command again from your game folder in an interactive terminal. Save local edits to shipped files before confirming with `y`.
+
+For an initialized project, open a fresh session and apply each [migration prompt](migrations/README.md) in order. The vision's `project_version` records the last completed step. The installer updates the framework files and ships the prompts under `.g-spec/framework/migrations/`.
 
 To uninstall, save any local additions you want to keep. Remove `.g-spec/framework/` and the seven skill folders named in the workflow table from `.agents/skills/` (folder names omit `$`). Keep `specs/`, `.g-spec/vision.md`, assets, and game code. Review the root `AGENTS.md` for g-spec rules you may want to remove.
 
@@ -98,22 +100,22 @@ To run from another folder, append `-Destination "C:\path\to\game"` on Windows o
 
 ### Build and test the release ZIP
 
-From a Git checkout of g-spec, run these commands with Python 3.11 or later. The build creates `g-spec-v1.0.0.zip` in the current folder. Follow the [ZIP installation steps](#install-from-a-downloaded-zip) to try the framework locally.
+From a Git checkout of g-spec, run these commands with Python 3.11 or later. The build creates `g-spec-v1.1.0.zip` in the current folder. Follow the [ZIP installation steps](#install-from-a-downloaded-zip) to try the framework locally.
 
 ```sh
-python .github/package_release.py v1.0.0
-python tests/test_distribution.py g-spec-v1.0.0.zip
+python .github/package_release.py v1.1.0
+python tests/test_distribution.py g-spec-v1.1.0.zip
 ```
 
 For changes to the skills, exercise the [manual acceptance scenarios](https://github.com/alexmengoli/g-spec/blob/main/tests/skill-scenarios.md). For asset-tool test commands, see the [2D guide](tools/asset-2d/README.md) and [3D guide](tools/asset-3d/README.md).
 
 ### Publish a framework release
 
-Push a stable `vMAJOR.MINOR.PATCH` tag on the commit you want to release. For example, use the commands below for `v1.0.0` after pushing the commit.
+Push a stable `vMAJOR.MINOR.PATCH` tag on the commit you want to release. For example, use the commands below for `v1.1.0` after pushing the commit.
 
 ```sh
-git tag -a v1.0.0 -m "g-spec v1.0.0"
-git push origin refs/tags/v1.0.0
+git tag -a v1.1.0 -m "g-spec v1.1.0"
+git push origin refs/tags/v1.1.0
 ```
 
 GitHub Actions runs the installer tests on Windows, macOS, and Linux and the asset-tool tests on Linux. Once checks pass, it publishes the release with generated notes and attaches the versioned ZIP.

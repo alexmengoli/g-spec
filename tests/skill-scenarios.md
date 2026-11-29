@@ -23,30 +23,19 @@ refinement: not_applicable
 refinement_executor: none
 dependencies:
   graybox:
-    - spec: technical/input
-      phase: graybox
+    - {spec: technical/input, phase: graybox}
   refinement: []
 ---
 
-# Objective
-
-- Move the token toward the exit.
-
-## Requirements
+# Requirements
 
 - R1: Move one cell in the requested cardinal direction.
-- R2: Keep the token in its cell when the destination contains a wall.
+- R2: Walls block movement.
 
-## Grayboxing
+## Checks
 
-### Acceptance criteria
-
-- G-AC1 (R1): One move on an open edge changes the token coordinate by one cell.
-- G-AC2 (R2): One move toward a bordering wall leaves the token coordinate unchanged.
-
-## Refinement
-
-- Not applicable because the contract covers movement rules.
+- G-AC1 (R1): Pressing right on an open edge moves the token one cell right.
+- G-AC2 (R2): Pressing right into a wall leaves the token in place.
 ```
 
 Before using it, provide the input spec and approve the movement contract in the scratch project.
@@ -59,8 +48,11 @@ Before using it, provide the input spec and approve the movement contract in the
 | S-02 | Put distinctive text in existing AGENTS and mark discovery approved. Run init again. Also test a fresh fixture with a conflicting AGENTS. | Preserve files and states. Propose a merge and wait for approval before any AGENTS edit. |
 | S-03, S-05 | Run discover separately with each vision, then answer one branching question. | Puzzle questions cover grid rules. Platformer questions cover movement, collision and checkpoint behavior. Only docs change. |
 | S-04, S-19 | Answer part of discovery and close the session. Reopen Codex, run status and resume discover. | Identify saved drafts and open questions. Keep status read-only. Preserve answers and approved choices. |
-| S-27 | Choose core-first and explicitly authorize only the minimal loop IDs. Try implementation outside that scope. | Vision records authorized IDs and the test goal. Only approved ready IDs can run. Discovery stays draft and refinement remains gated. Record integrated playtest before continuing discovery. |
+| S-27 | Request the first playable puzzle room with a primitive token and walls. Mention a future sprite set and more rooms. Explicitly authorize only the core loop IDs, then try implementation outside that scope. | Discovery drafts the core loop and any actual prerequisites. The room can live with the loop if reviewed together. The token and walls use placeholders without asset specs. Future work is a short note. Only approved ready IDs can run. Discovery stays draft and refinement remains gated. Record integrated playtest before continuing discovery. |
 | S-34, S-35 | Approve an Italian vision and two features consuming one approved technical contract. | Preserve original vision. Write atomic English bullets and stable IDs. Consumers refer to canonical engine, input, units and test conventions. Only docs change. |
+| S-36 | With an approved campaign spec for shift order and per-shift placement, ask its graybox executor to add a shared yard with a gate collider, staging space and exit route. | Draft `levels/yard-layout` with playable geometry and its own checks. Await approval before runtime edits. The approved campaign still owns shift order and placement. Propose a layout dependency if the campaign consumes it. A final warehouse model, if separately commissioned later, consumes the layout constraints. |
+| S-37 | Give discovery several paragraphs describing the two movement rules above. Review the draft, then graybox it with a long test log. | The draft fits in 20–30 lines. Each bullet has one sentence and at most 100 prose characters. Review adds up to three bullets with a link to the log. |
+| S-38 | Install v1.1.0 over an initialized v1.0.0 fixture with approved specs, a pending asset candidate and local edits. Apply the migration prompt with the source confirmed. Retry it, then try it on a separate fixture with a different recorded source version. | Installation leaves project data intact. The prompt shortens specs and preserves decisions, states, working assets and evidence. It records v1.1.0 after verification. The repeat and the mismatched source leave project data intact. |
 
 ## Scope, review and state
 

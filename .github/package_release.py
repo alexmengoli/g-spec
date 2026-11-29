@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {"README.md", "GUIDE.md", "LICENSE", "install.ps1", "install.sh"}
-RESOURCE_ROOTS = {"skills", "templates", "tools"}
+RESOURCE_ROOTS = {"migrations", "skills", "templates", "tools"}
 RESOURCE_TYPES = {".md", ".py", ".svg", ".txt"}
 
 

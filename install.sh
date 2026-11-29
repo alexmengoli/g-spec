@@ -84,6 +84,9 @@ install_release() {
     done
     install_tree "$source_dir/templates" .g-spec/framework/templates
     install_tree "$source_dir/tools" .g-spec/framework/tools
+    if [ -d "$source_dir/migrations" ]; then
+        install_tree "$source_dir/migrations" .g-spec/framework/migrations
+    fi
     for file in README.md GUIDE.md LICENSE VERSION; do
         [ -f "$source_dir/$file" ] || fail "Missing release file: $file"
         install_file "$source_dir/$file" ".g-spec/framework/$file"
@@ -113,4 +116,6 @@ install_release
 printf 'Installed g-spec %s in %s.\n' "$version" "$(pwd)"
 if [ "$existing" = no ]; then
     printf 'Open the game folder in your coding agent. Invoke $g-spec-init or ask it to follow .agents/skills/g-spec-init/SKILL.md.\n'
+elif [ -d "$source_dir/migrations" ]; then
+    printf 'For an initialized project, follow the migration steps under .g-spec/framework/migrations/.\n'
 fi
