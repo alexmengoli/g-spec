@@ -2,7 +2,7 @@
 
 Describe the game, decide how it should work, then implement and review one spec at a time. The game’s documents carry decisions between sessions.
 
-## Commands in Codex chat
+## Skills in chat
 
 - `$g-spec-init` starts a project, presents this guide and saves your original game description.
 - `$g-spec-discover` interviews you, writes linked specs and asks you to approve them. Return to it for deferred decisions.
@@ -14,7 +14,7 @@ Describe the game, decide how it should work, then implement and review one spec
 - `asset-3d` renders, inspects and exports models authored directly in Blender. See [the 3D tool guide](tools/asset-3d/README.md).
 - `asset-2d` previews, inspects and exports artwork authored with Pillow, SVG or another source. See [the 2D tool guide](tools/asset-2d/README.md).
 
-Invoke the skills in chat. Run optional tools from the game root, using scripts under `.g-spec/framework/tools/asset-3d/` or `.g-spec/framework/tools/asset-2d/`. The tool guides give CLI commands.
+Use your agent’s skill invocation syntax in chat. You can also ask it to read and follow the requested skill’s `SKILL.md` file under `.agents/skills/` and include any arguments in your prompt. Run optional tools from the game root, using scripts under `.g-spec/framework/tools/asset-3d/` or `.g-spec/framework/tools/asset-2d/`. The tool guides give CLI commands.
 
 Start with init, then discover. Graybox the chosen specs and approve the integrated prototype. Run asset and refine in dependency order, then approve the integrated final game.
 

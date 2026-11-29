@@ -108,7 +108,7 @@ try {
     }
 
     Write-Host "Installed g-spec $version in $destinationPath."
-    if (!$existing) { Write-Host 'Open the game folder in Codex and run $g-spec-init.' }
+    if (!$existing) { Write-Host 'Open the game folder in your coding agent. Invoke $g-spec-init or ask it to follow .agents/skills/g-spec-init/SKILL.md.' }
 } catch {
     [Console]::Error.WriteLine("g-spec installation failed: $($_.Exception.Message)")
     exit 1

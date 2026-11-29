@@ -82,5 +82,5 @@ mode=copy
 install_release
 printf 'Installed g-spec %s in %s.\n' "$version" "$(pwd)"
 if [ "$existing" = no ]; then
-    printf 'Open the game folder in Codex and run $g-spec-init.\n'
+    printf 'Open the game folder in your coding agent. Invoke $g-spec-init or ask it to follow .agents/skills/g-spec-init/SKILL.md.\n'
 fi

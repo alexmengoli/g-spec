@@ -1,12 +1,16 @@
+<p align="center">
+  <img src="assets/g-spec.svg" alt="g-spec" width="400">
+</p>
+
 # g-spec
 
-**Turn a game idea into a playable prototype and refine it with Codex, one approved spec at a time.**
+**Turn a game idea into a playable prototype and refine it one approved spec at a time.**
 
-g-spec is a spec-driven game development framework for developers who want to use Codex while keeping control of gameplay, scope, and art direction. Codex interviews you about the game, turns your decisions into Markdown specs with acceptance criteria, and implements the specs you choose. You choose the engine and platform during discovery.
+g-spec is a spec-driven game development framework for developers who want to work with a coding agent while keeping control of gameplay, scope, and art direction. The agent interviews you about the game, turns your decisions into Markdown specs with acceptance criteria, and implements the specs you choose. You choose the engine and platform during discovery.
 
 - **Test gameplay early.** Build a *graybox*, a playable prototype with simple shapes and placeholder art, so you can test the core loop before investing in final assets.
-- **Pick up across sessions.** Decisions, dependencies, approvals, and test results live in the project. Ask Codex what’s ready, what’s blocked, and what needs your review.
-- **Change direction with less rework.** When you revise an approved spec, Codex shows which results need to be revisited and reopens only the affected work after you approve the change.
+- **Pick up across sessions.** Decisions, dependencies, approvals, and test results live in the project. Ask your agent what’s ready, what’s blocked, and what needs your review.
+- **Change direction with less rework.** When you revise an approved spec, the agent shows which results need to be revisited and reopens only the affected work after you approve the change.
 
 [Quick start](#quick-start) · [Workflow](#workflow) · [User guide](GUIDE.md)
 
@@ -14,7 +18,7 @@ g-spec is a spec-driven game development framework for developers who want to us
 
 ### 1. Install in your game folder
 
-You need Codex and a local game folder. An empty folder is enough to start. The installer uses PowerShell on Windows and `sh` on macOS or Linux.
+You need a coding agent that can read and edit files and run commands in a local game folder. An empty folder is enough to start. The installer uses PowerShell on Windows and `sh` on macOS or Linux.
 
 Download `g-spec-vX.Y.Z.zip` from the **Assets** section of the latest GitHub release and extract it. If a release is unavailable, you can [build the ZIP from a checkout](#build-and-test-the-release-zip). [GitHub Releases](https://github.com/alexmengoli/g-spec/releases)
 
@@ -34,9 +38,9 @@ sh "/path/to/g-spec-vX.Y.Z/install.sh"
 
 To run from another folder, append `-Destination "C:\path\to\game"` on Windows or `"/path/to/game"` on macOS and Linux.
 
-### 2. Describe the game in Codex
+### 2. Describe the game to your agent
 
-Open the game folder in a fresh Codex session. In chat, enter `$g-spec-init` followed by a short description of your game.
+Open the game folder in a fresh session with your coding agent. If it discovers skills in `.agents/skills/` and supports `$skill-name` syntax, enter `$g-spec-init` followed by a short description of your game. Otherwise, use your agent’s skill invocation syntax or ask it to read and follow `.agents/skills/g-spec-init/SKILL.md` before giving it the description.
 
 ```text
 $g-spec-init
@@ -45,11 +49,11 @@ The player pushes crates onto switches to unlock the exit.
 I want to playtest a single room and decide whether the game needs an undo button.
 ```
 
-Then enter `$g-spec-discover` in chat. Codex asks about the rules, controls, and technical choices, then drafts specs for you to review. Choose the core prototype option if you want to playtest a small loop before finishing discovery. Once you approve that scope, Codex suggests a ready spec to implement, such as `$g-spec-graybox gameplay/crate-pushing`. Use `$g-spec-status` whenever you want to see the next available step.
+Then invoke `g-spec-discover`. The agent asks about the rules, controls, and technical choices, then drafts specs for you to review. Choose the core prototype option if you want to playtest a small loop before finishing discovery. Once you approve that scope, the agent suggests a ready spec to implement, such as `$g-spec-graybox gameplay/crate-pushing`. Use `$g-spec-status` whenever you want to see the next available step.
 
 ## Workflow
 
-Run these commands in Codex chat. Replace `<spec>` with a spec ID such as `gameplay/crate-pushing`.
+Invoke these skills in chat using your agent’s syntax. You can also ask the agent to follow the corresponding `.agents/skills/g-spec-<name>/SKILL.md` and pass any arguments in your prompt. Replace `<spec>` with a spec ID such as `gameplay/crate-pushing`.
 
 | Command | What it does |
 | --- | --- |
@@ -72,7 +76,7 @@ The installer puts the skills in `.agents/skills/` and shared resources in `.g-s
 
 ## Update or uninstall
 
-To update, extract the new release and run its installer against the same game folder. Save any local edits to shipped files before confirming with `y`. The installer replaces matching release files and preserves game code, assets, specs, the vision, and unrelated skills. Open a fresh Codex session to load the updated skills.
+To update, extract the new release and run its installer against the same game folder. Save any local edits to shipped files before confirming with `y`. The installer replaces matching release files and preserves game code, assets, specs, the vision, and unrelated skills. Open a fresh session with your coding agent to load the updated skills.
 
 To uninstall, save any local additions you want to keep. Remove `.g-spec/framework/` and the seven skill folders named in the workflow table from `.agents/skills/` (folder names omit `$`). Keep `specs/`, `.g-spec/vision.md`, assets, and game code. Review the root `AGENTS.md` for g-spec rules you may want to remove.
 
@@ -99,6 +103,10 @@ git push origin refs/tags/v1.0.0
 ```
 
 GitHub Actions runs the installer tests on Windows, macOS, and Linux and the asset-tool tests on Linux. Once checks pass, it publishes the release with generated notes and attaches the versioned ZIP.
+
+## Author
+
+Alex Mengoli
 
 ## License
 
