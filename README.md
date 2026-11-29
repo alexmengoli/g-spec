@@ -18,25 +18,21 @@ g-spec is a spec-driven game development framework for developers who want to wo
 
 ### 1. Install in your game folder
 
-You need a coding agent that can read and edit files and run commands in a local game folder. An empty folder is enough to start. The installer uses PowerShell on Windows and `sh` on macOS or Linux.
-
-Download `g-spec-vX.Y.Z.zip` from the **Assets** section of the latest GitHub release and extract it. If a release is unavailable, you can [build the ZIP from a checkout](#build-and-test-the-release-zip). [GitHub Releases](https://github.com/alexmengoli/g-spec/releases)
-
-Run the command for your platform from the game folder, replacing the installer path with the one you extracted.
+Run the command for your platform from your game folder. An empty folder is enough to start. The command downloads and installs the latest GitHub release. You’ll need a coding agent that can read and edit files and run commands in that folder.
 
 **Windows (PowerShell)**
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\path\to\g-spec-vX.Y.Z\install.ps1"
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/alexmengoli/g-spec/main/install.ps1)))
 ```
 
 **macOS and Linux**
 
 ```sh
-sh "/path/to/g-spec-vX.Y.Z/install.sh"
+curl -fsSL https://raw.githubusercontent.com/alexmengoli/g-spec/main/install.sh | sh
 ```
 
-To run from another folder, append `-Destination "C:\path\to\game"` on Windows or `"/path/to/game"` on macOS and Linux.
+On macOS and Linux, the online command needs `curl` and `unzip`. You can review [install.ps1](https://github.com/alexmengoli/g-spec/blob/main/install.ps1) and [install.sh](https://github.com/alexmengoli/g-spec/blob/main/install.sh), or run the same installers [from a downloaded ZIP](#install-from-a-downloaded-zip).
 
 ### 2. Describe the game to your agent
 
@@ -76,15 +72,33 @@ The installer puts the skills in `.agents/skills/` and shared resources in `.g-s
 
 ## Update or uninstall
 
-To update, extract the new release and run its installer against the same game folder. Save any local edits to shipped files before confirming with `y`. The installer replaces matching release files and preserves game code, assets, specs, the vision, and unrelated skills. Open a fresh session with your coding agent to load the updated skills.
+To update, run the same command again from your game folder in an interactive terminal. Save any local edits to shipped files before confirming with `y`. The installer replaces matching release files and preserves game code, assets, specs, the vision, and unrelated skills. Open a fresh session with your coding agent to load the updated skills.
 
 To uninstall, save any local additions you want to keep. Remove `.g-spec/framework/` and the seven skill folders named in the workflow table from `.agents/skills/` (folder names omit `$`). Keep `specs/`, `.g-spec/vision.md`, assets, and game code. Review the root `AGENTS.md` for g-spec rules you may want to remove.
+
+## Install from a downloaded ZIP
+
+Download `g-spec-vX.Y.Z.zip` from the **Assets** section of a [GitHub release](https://github.com/alexmengoli/g-spec/releases) or [build it from a checkout](#build-and-test-the-release-zip). Extract it, then run the appropriate command from your game folder using the path to the extracted installer.
+
+**Windows (PowerShell)**
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\path\to\g-spec-vX.Y.Z\install.ps1"
+```
+
+**macOS and Linux**
+
+```sh
+sh "/path/to/g-spec-vX.Y.Z/install.sh"
+```
+
+To run from another folder, append `-Destination "C:\path\to\game"` on Windows or `"/path/to/game"` on macOS and Linux.
 
 ## Framework development
 
 ### Build and test the release ZIP
 
-From a Git checkout of g-spec, run these commands with Python 3.11 or later. The build creates `g-spec-v1.0.0.zip` in the current folder. Extract it and follow the [installation steps](#1-install-in-your-game-folder) to try the framework locally.
+From a Git checkout of g-spec, run these commands with Python 3.11 or later. The build creates `g-spec-v1.0.0.zip` in the current folder. Follow the [ZIP installation steps](#install-from-a-downloaded-zip) to try the framework locally.
 
 ```sh
 python .github/package_release.py v1.0.0

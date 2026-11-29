@@ -7,10 +7,34 @@ fail() {
 }
 
 [ "$#" -le 1 ] || fail 'Usage: sh install.sh [destination]'
-source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || fail 'Cannot locate the extracted release.'
-[ -s "$source_dir/VERSION" ] || fail 'Extract the g-spec release ZIP before running the installer.'
+source_dir=
+if [ -f "$0" ]; then
+    source_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || fail 'Cannot locate the installer.'
+fi
+downloaded=no
+if [ -z "$source_dir" ] || [ ! -f "$source_dir/VERSION" ]; then
+    releases=https://github.com/alexmengoli/g-spec/releases
+    command -v unzip >/dev/null || fail 'unzip is required to extract the release.'
+    latest=$(curl -fsSL -o /dev/null -w '%{url_effective}' "$releases/latest") ||
+        fail 'Could not find the latest GitHub release.'
+    tag=${latest##*/}
+    printf '%s\n' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' ||
+        fail "Invalid GitHub release version: $tag"
+
+    download_dir=$(mktemp -d) || fail 'Could not create a temporary directory.'
+    trap 'rm -rf -- "$download_dir"' 0
+    trap 'exit 1' HUP INT TERM
+    package=g-spec-$tag
+    curl -fsSL "$releases/download/$tag/$package.zip" -o "$download_dir/release.zip" ||
+        fail "Could not download $package.zip."
+    unzip -q "$download_dir/release.zip" -d "$download_dir" || fail 'Could not extract the release.'
+    source_dir=$download_dir/$package
+    downloaded=yes
+fi
+[ -f "$source_dir/VERSION" ] || fail 'The release is missing its VERSION file.'
 version=$(cat "$source_dir/VERSION") || fail 'Cannot read the release version.'
 [ -n "$version" ] || fail 'The release version is empty.'
+[ "$downloaded" = no ] || [ "$version" = "$tag" ] || fail "Expected release $tag, found $version."
 destination=${1:-.}
 # Make relative paths safe to pass to system commands, including names beginning with a dash.
 case $destination in /*) ;; *) destination=./$destination ;; esac
@@ -72,7 +96,13 @@ mode=check
 install_release
 if [ "$existing" = yes ]; then
     printf 'Existing g-spec installation found. Replace shipped files with %s? [y/N] ' "$version"
-    if ! read -r answer || { [ "$answer" != y ] && [ "$answer" != Y ]; }; then
+    answer=
+    if [ "$downloaded" = no ] || [ -t 0 ]; then
+        read -r answer || answer=
+    elif ( : </dev/tty ) 2>/dev/null; then
+        read -r answer </dev/tty || answer=
+    fi
+    if [ "$answer" != y ] && [ "$answer" != Y ]; then
         printf 'Installation cancelled.\n'
         exit 0
     fi

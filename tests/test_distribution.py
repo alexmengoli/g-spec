@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 SKILLS = {f"g-spec-{name}" for name in ("init", "discover", "graybox", "asset", "refine", "status", "change")}
 FRAMEWORK = Path(".g-spec/framework")
+INSTALLERS = Path(__file__).resolve().parents[1]
 
 
 class DistributionTests(unittest.TestCase):
@@ -64,6 +65,50 @@ class DistributionTests(unittest.TestCase):
                 "tools/asset-3d/README.md", "tools/asset-3d/render.py", "tools/asset-3d/inspect.py", "tools/asset-3d/export.py",
             }, files)
             self.assertEqual(package.read(f"{ARCHIVE.stem}/VERSION"), f"{self.version}\n".encode())
+
+    def test_one_command_install(self):
+        env = dict(os.environ, G_SPEC_TEST_ARCHIVE=ARCHIVE.as_posix(), G_SPEC_TEST_VERSION=self.version)
+        shell = os.environ.get("G_SPEC_TEST_SH")
+        if os.name == "nt" and not shell:
+            env.update(G_SPEC_TEST_GAME=str(self.game), G_SPEC_TEST_INSTALLER=str(INSTALLERS / "install.ps1"))
+            command = ["powershell.exe", "-NoProfile", "-Command", """
+                $ErrorActionPreference = 'Stop'
+                function Invoke-RestMethod {
+                    param($Uri, [switch]$UseBasicParsing)
+                    if ($Uri -ne 'https://api.github.com/repos/alexmengoli/g-spec/releases/latest') { throw $Uri }
+                    @{ tag_name = $env:G_SPEC_TEST_VERSION }
+                }
+                function Invoke-WebRequest {
+                    param($Uri, $OutFile, [switch]$UseBasicParsing)
+                    $version = $env:G_SPEC_TEST_VERSION
+                    if ($Uri -ne "https://github.com/alexmengoli/g-spec/releases/download/$version/g-spec-$version.zip") {
+                        throw $Uri
+                    }
+                    Copy-Item -LiteralPath $env:G_SPEC_TEST_ARCHIVE -Destination $OutFile
+                }
+                Set-Location -LiteralPath $env:G_SPEC_TEST_GAME
+                & ([scriptblock]::Create((Get-Content -LiteralPath $env:G_SPEC_TEST_INSTALLER -Raw)))
+            """]
+            script = b""
+        else:
+            command = [shell or "sh"]
+            stub = b"""curl() {
+    base=https://github.com/alexmengoli/g-spec/releases
+    version=$G_SPEC_TEST_VERSION
+    case "$*" in
+        *" $base/latest") printf '%s' "$base/tag/$version" ;;
+        *" $base/download/$version/g-spec-$version.zip -o "*) cp "$G_SPEC_TEST_ARCHIVE" "$4" ;;
+        *) exit 1 ;;
+    esac
+}
+"""
+            script = stub + (INSTALLERS / "install.sh").read_bytes().replace(b"\r\n", b"\n")
+        result = subprocess.run(command, cwd=self.game, env=env, input=script, capture_output=True, timeout=45)
+        output = (result.stdout + result.stderr).decode(errors="replace")
+        self.assertEqual(result.returncode, 0, output)
+        self.assertIn("$g-spec-init", output)
+        self.assertEqual((self.game / FRAMEWORK / "VERSION").read_text().strip(), self.version)
+        self.assertEqual({path.name for path in (self.game / ".agents/skills").iterdir()}, SKILLS)
 
     def test_fresh_install_repeat_and_update(self):
         with ZipFile(ARCHIVE) as package:

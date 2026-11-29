@@ -43,13 +43,36 @@ function Install-Tree($Source, $Target) {
     }
 }
 
+$downloadDirectory = $null
 try {
-    $versionPath = Join-Path $PSScriptRoot 'VERSION'
-    if (!(Test-Path -LiteralPath $versionPath -PathType Leaf)) {
-        throw 'Extract the g-spec release ZIP before running the installer.'
+    $sourceRoot = $PSScriptRoot
+    if (!$sourceRoot -or !(Test-Path -LiteralPath (Join-Path $sourceRoot 'VERSION') -PathType Leaf)) {
+        $repository = 'alexmengoli/g-spec'
+        $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$repository/releases/latest" -UseBasicParsing
+        $tag = [string]$release.tag_name
+        if ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+            throw "Invalid GitHub release version: $tag"
+        }
+
+        $downloadDirectory = [IO.Directory]::CreateDirectory(
+            (Join-Path ([IO.Path]::GetTempPath()) "g-spec-install-$([guid]::NewGuid())")
+        )
+        $package = "g-spec-$tag"
+        $archive = Join-Path $downloadDirectory.FullName 'release.zip'
+        Invoke-WebRequest -Uri "https://github.com/$repository/releases/download/$tag/$package.zip" -OutFile $archive -UseBasicParsing
+        if ($PSVersionTable.PSEdition -eq 'Desktop') {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+        }
+        $extracted = Join-Path $downloadDirectory.FullName 'package'
+        [IO.Compression.ZipFile]::ExtractToDirectory($archive, $extracted)
+        $sourceRoot = Join-Path $extracted $package
     }
+
+    $versionPath = Join-Path $sourceRoot 'VERSION'
+    if (!(Test-Path -LiteralPath $versionPath -PathType Leaf)) { throw 'The release is missing its VERSION file.' }
     $version = ([string](Get-Content -LiteralPath $versionPath -Raw)).Trim()
     if (!$version) { throw 'The release version is empty.' }
+    if ($downloadDirectory -and $version -cne $tag) { throw "Expected release $tag, found $version." }
 
     # Windows PowerShell can start in PSHOME when its process directory contains brackets.
     if ($PWD.ProviderPath -eq $PSHOME -and [Environment]::CurrentDirectory -match '[\[\]]') {
@@ -72,7 +95,7 @@ try {
     $trees = @{}
     foreach ($skill in 'init', 'discover', 'graybox', 'asset', 'refine', 'status', 'change') {
         $name = "g-spec-$skill"
-        $source = Join-Path $PSScriptRoot "skills/$name"
+        $source = Join-Path $sourceRoot "skills/$name"
         if (!(Test-Path -LiteralPath (Join-Path $source 'SKILL.md') -PathType Leaf)) {
             throw "Missing release skill: $name"
         }
@@ -81,14 +104,14 @@ try {
         $trees[$source] = $target
     }
     foreach ($name in 'templates', 'tools') {
-        $trees[(Join-Path $PSScriptRoot $name)] = Join-Path $frameworkPath $name
+        $trees[(Join-Path $sourceRoot $name)] = Join-Path $frameworkPath $name
     }
 
     $files = 'README.md', 'GUIDE.md', 'LICENSE', 'VERSION'
     $mode = 'check'
     foreach ($source in $trees.Keys) { Install-Tree $source $trees[$source] }
     foreach ($name in $files) {
-        if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $name) -PathType Leaf)) {
+        if (!(Test-Path -LiteralPath (Join-Path $sourceRoot $name) -PathType Leaf)) {
             throw "Missing release file: $name"
         }
         $null = Get-InstallItem (Join-Path $frameworkPath $name)
@@ -98,18 +121,19 @@ try {
         Write-Host "Existing g-spec installation found. Replace shipped files with ${version}? [y/N] " -NoNewline
         if ((Read-Host) -ne 'y') {
             Write-Host 'Installation cancelled.'
-            exit 0
+            return
         }
     }
     $mode = 'copy'
     foreach ($source in $trees.Keys) { Install-Tree $source $trees[$source] }
     foreach ($name in $files) {
-        Install-File (Join-Path $PSScriptRoot $name) (Join-Path $frameworkPath $name)
+        Install-File (Join-Path $sourceRoot $name) (Join-Path $frameworkPath $name)
     }
 
     Write-Host "Installed g-spec $version in $destinationPath."
     if (!$existing) { Write-Host 'Open the game folder in your coding agent. Invoke $g-spec-init or ask it to follow .agents/skills/g-spec-init/SKILL.md.' }
 } catch {
-    [Console]::Error.WriteLine("g-spec installation failed: $($_.Exception.Message)")
-    exit 1
+    throw "g-spec installation failed: $($_.Exception.Message)"
+} finally {
+    if ($downloadDirectory) { $downloadDirectory.Delete($true) }
 }
