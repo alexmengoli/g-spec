@@ -32,7 +32,7 @@ Run the command for your platform from your game folder. An empty folder is enou
 curl -fsSL https://raw.githubusercontent.com/alexmengoli/g-spec/main/install.sh | sh
 ```
 
-On macOS and Linux, the online command needs `curl` and `unzip`. You can review [install.ps1](https://github.com/alexmengoli/g-spec/blob/main/install.ps1) and [install.sh](https://github.com/alexmengoli/g-spec/blob/main/install.sh), or run the same installers [from a downloaded ZIP](#install-from-a-downloaded-zip).
+On macOS and Linux, the online command needs `curl` and `unzip`. You can review the installers. [install.ps1](https://github.com/alexmengoli/g-spec/blob/main/install.ps1) · [install.sh](https://github.com/alexmengoli/g-spec/blob/main/install.sh)
 
 ### 2. Describe the game to your agent
 
@@ -51,17 +51,33 @@ Then invoke `g-spec-discover`. For an early playtest, start with core discovery.
 
 Invoke these skills in chat using your agent’s syntax. You can also ask the agent to follow the corresponding `.agents/skills/g-spec-<name>/SKILL.md` and pass any arguments in your prompt. Replace `<spec>` with a spec ID such as `gameplay/crate-pushing`.
 
+```mermaid
+flowchart TD
+    init["<b>$g-spec-init</b><br/>Save the game vision"] --> discover["<b>$g-spec-discover</b><br/>Draft specs for approval"]
+    discover -->|Scope approved| graybox["<b>$g-spec-graybox</b><br/>Build and playtest the prototype"]
+    graybox -.->|After an early playtest| discover
+    graybox -.->|Missing requirement| change["<b>$g-spec-change</b><br/>Propose a spec update"]
+    change -.->|Change approved, graybox affected| graybox
+    change -.->|Scope expands| discover
+    graybox -->|Prototype approved| production
+    subgraph production["Work in dependency order"]
+        asset["<b>$g-spec-asset</b><br/>Produce a final asset"]
+        refine["<b>$g-spec-refine</b><br/>Finish one spec"]
+    end
+    production --> finalReview["<b>$g-spec-refine</b><br/>Review and approve the final game"]
+```
+
 | Command | What it does |
 | --- | --- |
 | `$g-spec-init` | Save the original game vision and set up the project’s documentation. |
 | `$g-spec-discover` | Turn design decisions into specs with dependencies and acceptance criteria for your approval. |
 | `$g-spec-graybox <spec>` | Build and test one approved feature with placeholders. Run without a spec to review the integrated prototype before moving to final production. |
+| `$g-spec-change <spec>` | Propose a change to an approved spec and review its impact before applying it. |
 | `$g-spec-asset <spec>` | Produce one approved asset through sketch, technical checks, visual review, and delivery. |
 | `$g-spec-refine <spec>` | Finish one spec’s requirements and check for gameplay regressions. Run without a spec for the final integrated review. |
 | `$g-spec-status` | See progress, pending reviews, blockers, and ready work. |
-| `$g-spec-change <spec>` | Propose a change to an approved spec and review its impact before applying it. |
 
-In the standard workflow, you approve the integrated graybox before producing final assets and refining the game. The user guide covers approvals, exceptions, and how to resume work. [User guide](GUIDE.md)
+If the graybox fails an existing requirement, rerun `$g-spec-graybox <spec>` to fix it. If you approve a spec change, rerun the skill for each affected phase and repeat the integrated review if its approval was affected. [User guide](GUIDE.md#changes-bugs-and-tuning)
 
 The installer puts the skills in `.agents/skills/` and shared resources in `.g-spec/framework/`, with the installed version recorded in `.g-spec/framework/VERSION`. Initialization saves the original vision in `.g-spec/vision.md` and prepares `specs/`, where discovery and implementation record requirements, decisions, and review evidence.
 
@@ -77,48 +93,6 @@ Before your first migration, note the installed version in `.g-spec/framework/VE
 For an initialized project, open a fresh session and apply each [migration prompt](migrations/README.md) in order. The vision's `project_version` records the last completed step. The installer updates the framework files and ships the prompts under `.g-spec/framework/migrations/`.
 
 To uninstall, save any local additions you want to keep. Remove `.g-spec/framework/` and the seven skill folders named in the workflow table from `.agents/skills/` (folder names omit `$`). Keep `specs/`, `.g-spec/vision.md`, assets, and game code. Review the root `AGENTS.md` for g-spec rules you may want to remove.
-
-## Install from a downloaded ZIP
-
-Download `g-spec-vX.Y.Z.zip` from the **Assets** section of a [GitHub release](https://github.com/alexmengoli/g-spec/releases) or [build it from a checkout](#build-and-test-the-release-zip). Extract it, then run the appropriate command from your game folder using the path to the extracted installer.
-
-**Windows (PowerShell)**
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\path\to\g-spec-vX.Y.Z\install.ps1"
-```
-
-**macOS and Linux**
-
-```sh
-sh "/path/to/g-spec-vX.Y.Z/install.sh"
-```
-
-To run from another folder, append `-Destination "C:\path\to\game"` on Windows or `"/path/to/game"` on macOS and Linux.
-
-## Framework development
-
-### Build and test the release ZIP
-
-From a Git checkout of g-spec, run these commands with Python 3.11 or later. The build creates `g-spec-v1.1.0.zip` in the current folder. Follow the [ZIP installation steps](#install-from-a-downloaded-zip) to try the framework locally.
-
-```sh
-python .github/package_release.py v1.1.0
-python tests/test_distribution.py g-spec-v1.1.0.zip
-```
-
-For changes to the skills, exercise the [manual acceptance scenarios](https://github.com/alexmengoli/g-spec/blob/main/tests/skill-scenarios.md). For asset-tool test commands, see the [2D guide](tools/asset-2d/README.md) and [3D guide](tools/asset-3d/README.md).
-
-### Publish a framework release
-
-Push a stable `vMAJOR.MINOR.PATCH` tag on the commit you want to release. For example, use the commands below for `v1.1.0` after pushing the commit.
-
-```sh
-git tag -a v1.1.0 -m "g-spec v1.1.0"
-git push origin refs/tags/v1.1.0
-```
-
-GitHub Actions runs the installer tests on Windows, macOS, and Linux and the asset-tool tests on Linux. Once checks pass, it publishes the release with generated notes and attaches the versioned ZIP.
 
 ## Author
 
