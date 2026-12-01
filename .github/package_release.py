@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {"README.md", "GUIDE.md", "LICENSE", "install.ps1", "install.sh"}
 RESOURCE_ROOTS = {"migrations", "skills", "templates", "tools"}
-RESOURCE_TYPES = {".md", ".py", ".svg", ".txt"}
+RESOURCE_TYPES = {".md", ".ps1", ".py", ".sh", ".svg", ".txt"}
 
 
 def distribution_files():
@@ -36,7 +36,7 @@ def package(tag):
             source = ROOT / path
             if source.is_symlink() or not source.is_file():
                 raise ValueError(f"Expected a regular distribution file: {path}")
-            if path.as_posix() == "install.sh":
+            if path.suffix == ".sh":
                 entry = ZipInfo(f"{name}/{path}")
                 entry.create_system = 3
                 entry.external_attr = 0o100755 << 16

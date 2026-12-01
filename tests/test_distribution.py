@@ -2,10 +2,13 @@
 
 import os
 from pathlib import Path, PurePosixPath
+from queue import Empty, Queue
 import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import Thread
+from time import monotonic
 import unittest
 from zipfile import ZipFile
 
@@ -57,13 +60,14 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual({path.split("/")[1] for path in files if path.startswith("skills/")}, SKILLS)
             self.assertLessEqual({
                 *(f"skills/{name}/SKILL.md" for name in SKILLS),
-                "migrations/README.md", "migrations/v1.0.0-to-v1.1.0.md",
+                "migrations/README.md", "migrations/v1.0.0-to-v1.1.0.md", "migrations/v1.1.0-to-v1.2.0.md",
                 "skills/g-spec-discover/references/interview.md",
                 "templates/AGENTS.md", "templates/spec.md", "templates/vision.md",
                 "tools/_asset_paths.py", "tools/_raster.py", "tools/_blend.py",
                 "tools/asset-2d/README.md", "tools/asset-2d/requirements.txt",
                 "tools/asset-2d/preview.py", "tools/asset-2d/inspect.py", "tools/asset-2d/export.py",
                 "tools/asset-3d/README.md", "tools/asset-3d/render.py", "tools/asset-3d/inspect.py", "tools/asset-3d/export.py",
+                "tools/dashboard/dashboard.ps1", "tools/dashboard/dashboard.sh",
             }, files)
             self.assertEqual(package.read(f"{ARCHIVE.stem}/VERSION"), f"{self.version}\n".encode())
 
@@ -110,6 +114,69 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("$g-spec-init", output)
         self.assertEqual((self.game / FRAMEWORK / "VERSION").read_text().strip(), self.version)
         self.assertEqual({path.name for path in (self.game / ".agents/skills").iterdir()}, SKILLS)
+
+    def test_installed_dashboard_updates(self):
+        with ZipFile(ARCHIVE) as package:
+            package.extractall(self.root)
+        self.install()
+        dashboard = self.game / FRAMEWORK / "tools/dashboard"
+        shell = os.environ.get("G_SPEC_TEST_SH")
+        if os.name == "nt" and not shell:
+            command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                       str(dashboard / "dashboard.ps1")]
+        else:
+            command = [shell or "sh", (dashboard / "dashboard.sh").as_posix()]
+
+        nested = self.game / "src/nested"
+        nested.mkdir(parents=True)
+        spec = self.game / "specs/gameplay/movement.md"
+        spec.parent.mkdir(parents=True)
+        metadata = "---\nid: gameplay/{}\n{}design: {}\n"
+        metadata += "graybox: not_applicable\nrefinement: pending\n---\n"
+        spec.write_text(metadata.format("movement", "title: Movement\n", "draft"), encoding="utf-8")
+
+        output = Queue()
+
+        def capture(process):
+            for line in process.stdout:
+                output.put(line)
+            output.put(None)
+
+        def expect(pattern):
+            received = []
+            deadline = monotonic() + 12
+            while monotonic() < deadline:
+                try:
+                    line = output.get(timeout=max(0, deadline - monotonic()))
+                except Empty:
+                    break
+                if line is None:
+                    break
+                received.append(line)
+                if re.search(pattern, "".join(received)):
+                    return
+            self.fail(f"Dashboard did not show {pattern!r}:\n{''.join(received)}")
+
+        with subprocess.Popen(command, cwd=nested, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, encoding="utf-8", errors="replace") as process:
+            reader = Thread(target=capture, args=(process,), daemon=True)
+            reader.start()
+            try:
+                expect(r"File +Title +Design +Graybox +Refinement\ngameplay/\n  movement\.md +Movement +Draft +N/A +Pending")
+                spec.write_text(metadata.format("movement", "title: >-\n  Player\n  movement\ndescription: Ignore me\n",
+                                                "approved"), encoding="utf-8")
+                broken = spec.with_name("invalid.md")
+                broken.write_text(metadata.format("invalid", "description: Not a title\n", "draft"), encoding="utf-8")
+                expect(r"Invalid files: 1[\s\S]*invalid\.md +Expected a[^\n]* +Invalid[^\n]*\n"
+                       r"[\s\S]*movement\.md +Player movement +Approved +N/A +Pending")
+                spec.unlink()
+                expect(r"Design N/A .*Invalid files: 1")
+                broken.unlink()
+                expect(r"No specs found")
+            finally:
+                process.terminate()
+                process.wait(timeout=5)
+                reader.join(timeout=5)
 
     def test_fresh_install_repeat_and_update(self):
         with ZipFile(ARCHIVE) as package:

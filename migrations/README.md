@@ -11,6 +11,7 @@ The original v1.0.0 template has no `project_version`. Use the version you recor
 ## Available prompts
 
 - [v1.0.0 → v1.1.0](v1.0.0-to-v1.1.0.md)
+- [v1.1.0 → v1.2.0](v1.1.0-to-v1.2.0.md)
 
 ## Add a release
 

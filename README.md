@@ -81,6 +81,26 @@ If the graybox fails an existing requirement, rerun `$g-spec-graybox <spec>` to 
 
 The installer puts the skills in `.agents/skills/` and shared resources in `.g-spec/framework/`, with the installed version recorded in `.g-spec/framework/VERSION`. Initialization saves the original vision in `.g-spec/vision.md` and prepares `specs/`, where discovery and implementation record requirements, decisions, and review evidence.
 
+## Live spec dashboard
+
+From the game repository root, run the script for your platform. No extra dependencies are needed.
+
+**Windows (PowerShell)**
+
+```powershell
+& .\.g-spec\framework\tools\dashboard\dashboard.ps1
+```
+
+**macOS and Linux**
+
+```sh
+sh ./.g-spec/framework/tools/dashboard/dashboard.sh
+```
+
+You can invoke either script by its absolute path from a subfolder of the game repository. In this source checkout, use `tools/dashboard/` directly.
+
+The English dashboard checks for changes every second. It groups specs by folder and shows each filename, including `.md`, its `title` from the YAML front matter, and its phase states. Set `NO_COLOR=1` for plain output. Press `Ctrl+C` to exit. To print a single snapshot, pass `-Once` (PowerShell) or `--once` (`sh`). No project files are changed.
+
 ## Optional asset tools
 
 - **2D tools** preview raster images, inspect SVG, and export PNG or SVG with Python 3.11+ and Pillow. [2D tool guide](tools/asset-2d/README.md)

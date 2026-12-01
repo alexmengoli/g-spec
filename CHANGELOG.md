@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-01
+
+- Add a live terminal dashboard that groups specs by folder and shows filenames, titles, and phase states.
+- Ship the dashboard as dependency-free PowerShell and POSIX shell scripts.
+- Ship [the 1.1.0 to 1.2.0 migration](migrations/v1.1.0-to-v1.2.0.md).
+
 ## 1.1.0 — 2026-11-29
 
 - Start discovery with the smallest playable loop and defer later work.
