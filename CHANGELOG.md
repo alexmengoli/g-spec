@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.2.1 — 2026-12-01
+
+- Integrate delivered assets into eligible game consumers without waiting for unrelated refinement.
+- Publish asset files with destination permissions and check that delivered files intended for Git are readable.
+- Fix Windows asset path validation on newer Python versions.
+- Smoke-test the agreed release build and tie final approval to the verified result.
+- Ship [the 1.2.0 to 1.2.1 migration](migrations/v1.2.0-to-v1.2.1.md).
+
 ## 1.2.0 — 2026-12-01
 
 - Add a live terminal dashboard that groups specs by folder and shows filenames, titles, and phase states.

@@ -34,7 +34,7 @@ From a source checkout, run `python -m unittest discover -s tools/asset-2d/tests
 
 ## Commands
 
-Run from the project root. Use `--help` on each script for arguments. Outputs must be new and under the working directory. Use `--output-root DIR` to restrict writes to an existing child directory. Relative arguments are relative to the working directory. Parent traversal and redirected output paths are rejected. Publication uses staged files and same-filesystem hard links.
+Run from the project root. Use `--help` on each script for arguments. Outputs must be new and under the working directory. Use `--output-root DIR` to restrict writes to an existing child directory. Relative arguments are relative to the working directory. Parent traversal and redirected output paths are rejected. Verified files are published without overwriting and use the destination directory's normal file permissions.
 
 - `preview.py --input IMAGE --out-dir NEW_DIR [--size 512] [--atlas frames.json]` writes a PNG preview. The size sets the longest side (32–2048 pixels). Transparent rasters have checkerboard, light and dark views. Frame atlases and multi-frame rasters produce labeled contact sheets. Validated SVGs get a viewer path. Open it for visual review or rasterize with an authorized renderer when required. Pillow has no SVG renderer.
 - `inspect.py --input FILE --report NEW_JSON` reports decoded format, dimensions, mode, alpha channel, transparency metadata, effective transparency, visible alpha bounds and frame count. Bounds use exclusive right and bottom edges. A fully transparent frame has null bounds. For UTF-8 SVG, it checks the root, dimensions and viewBox and flags active content and external references without loading them. A static check is only technical evidence.

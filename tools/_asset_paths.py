@@ -4,7 +4,9 @@ import argparse
 import json
 import os
 from pathlib import Path
+from shutil import copyfileobj
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 
 def add_output_root(parser):
@@ -18,11 +20,13 @@ def clean_path(value):
     path = Path(value)
     if ".." in path.parts or (path.anchor and not path.is_absolute()):
         raise ValueError(f"Invalid path: {path}")
-    if os.name == "nt" and any(
-        ":" in part or part.endswith((".", " ")) or Path(part).is_reserved()
-        for part in path.parts if part != path.anchor
-    ):
-        raise ValueError(f"Invalid Windows path: {path}")
+    if os.name == "nt":
+        is_reserved = getattr(os.path, "isreserved", None)
+        parts = path.parts[1:] if path.anchor else path.parts
+        for part in parts:
+            reserved = is_reserved(part) if is_reserved else Path(part).is_reserved()
+            if reserved or ":" in part or part.endswith((".", " ")):
+                raise ValueError(f"Invalid Windows path: {path}")
     return path
 
 
@@ -61,12 +65,23 @@ def stage_for(destination):
 
 
 def publish_files(files):
-    """Install verified staged files with atomic no-overwrite per file."""
+    """Install verified bytes with destination permissions and no overwrite."""
     published = []
     try:
         for source, destination in files:
-            os.link(source, destination)
-            published.append(destination)
+            sibling = destination.with_name(f".g-spec-publish-{uuid4().hex}")
+            with source.open("rb") as source_file:
+                target_file = sibling.open("xb")
+                try:
+                    with target_file:
+                        copyfileobj(source_file, target_file)
+                    if os.name == "nt":
+                        sibling.rename(destination)
+                    else:
+                        os.link(sibling, destination)
+                    published.append(destination)
+                finally:
+                    sibling.unlink(missing_ok=True)
     except OSError:
         for destination in reversed(published):
             destination.unlink()

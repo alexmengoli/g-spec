@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -10,7 +11,7 @@ import unittest
 TOOLS = Path(__file__).resolve().parents[1]
 BLENDER = shutil.which(os.environ.get("BLENDER_BIN", "blender"))
 sys.path.insert(0, str(TOOLS.parent))
-from _asset_paths import output_path
+from _asset_paths import output_path, publish_files
 
 
 class ContractTests(unittest.TestCase):
@@ -33,6 +34,36 @@ class ContractTests(unittest.TestCase):
                 (root / "jump").symlink_to(outside, target_is_directory=True)
             with self.assertRaises(ValueError):
                 output_path(root / "jump" / "escaped", root)
+
+    def test_publication_uses_destination_permissions(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "stage" / "source.bin"
+            source.parent.mkdir()
+            source.write_bytes(b"verified bytes")
+            source.chmod(stat.S_IREAD)
+            destination = root / "delivered.bin"
+            try:
+                publish_files([(source, destination)])
+                self.assertEqual(destination.read_bytes(), source.read_bytes())
+                self.assertFalse(destination.samefile(source))
+                with destination.open("ab"):
+                    pass
+            finally:
+                source.chmod(stat.S_IREAD | stat.S_IWRITE)
+
+    def test_publication_rolls_back_without_overwriting(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "source.bin"
+            source.write_bytes(b"verified bytes")
+            delivered = root / "delivered.bin"
+            existing = root / "existing.bin"
+            existing.write_bytes(b"keep me")
+            with self.assertRaises(FileExistsError):
+                publish_files([(source, delivered), (source, existing)])
+            self.assertEqual(existing.read_bytes(), b"keep me")
+            self.assertEqual(set(root.iterdir()), {source, existing})
 
     def test_actionable_error_without_blender_runtime(self):
         result = subprocess.run(

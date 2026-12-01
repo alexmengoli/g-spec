@@ -16,7 +16,7 @@ Describe the game, decide how it should work, then implement and review one spec
 
 Use your agent’s skill invocation syntax in chat. You can also ask it to read and follow the requested skill’s `SKILL.md` file under `.agents/skills/` and include any arguments in your prompt. Run optional tools from the game root, using scripts under `.g-spec/framework/tools/asset-3d/` or `.g-spec/framework/tools/asset-2d/`. The tool guides give CLI commands.
 
-Start with init, then discover. Graybox the chosen specs and approve the integrated prototype. Run asset and refine in dependency order, then approve the integrated final game.
+Start with init, then discover. Graybox the chosen specs and approve the integrated prototype. Deliver assets and integrate them into eligible consumer specs as you go, then approve the integrated final game.
 
 Start with core discovery when the goal is an early playtest. Authorize a small playable loop, graybox and playtest that scope, then resume discovery before approving the full prototype.
 
@@ -55,6 +55,12 @@ Start with core discovery when the goal is an early playtest. Authorize a small 
 - A phase can start or resume when the target is valid, design is approved, the phase applies, required decisions are resolved, all prerequisites are met, and there is no conflict with the repository or required runtime. A dependency must have approved design or completed implementation as specified.
 - Graybox additionally needs discovery approval or an explicitly authorized experiment or core prototype that names the target. Stay within that scope and verify its dependencies. Refinement needs the appropriate executor, the target’s completed or N/A graybox, and global graybox approval or an explicit exception documented in the vision. These exceptions do not grant a milestone.
 
+## Incremental asset integration
+
+- An asset is delivered when approved files pass their checks at the project destinations. It is integrated when the owning consumer actually uses that version in the game and relevant checks pass. Record the version and integration evidence or blocker with the consumer.
+- On authorized delivery, swap approved assets into declared consumers with approved design, completed or N/A graybox, a valid refinement gate for that consumer, and every prerequisite needed for the swap. Leave unrelated pending work alone. Report any consumer blocked by scope, a missing dependency or an open decision.
+- A swap only changes the necessary import or runtime references and must preserve approved behavior, scale, collision and interfaces as applicable. It can happen before the consumer is ready for full refinement. Do not complete that phase by integrating an asset. Reopen affected approvals if the reviewed result changed.
+
 ## State and review
 
 - Use `draft → approved` for design on explicit approval. Keep an approved contract active while changes are proposed. If the user withdraws a contract, return it to draft and invalidate the affected results.
@@ -70,7 +76,8 @@ Start with core discovery when the goal is an early playtest. Authorize a small 
 
 - Discovery approval covers agreed scope, known specs and decisions needed for graybox. For the optional core prototype, save the objective, authorized IDs and approval in the vision. Record integrated playtest feedback, then resume the remaining discovery without discarding approved work.
 - Global graybox readiness requires discovery approval, approved relevant designs, all applicable grayboxes completed, resolved prototype blockers and a verifiable whole game loop. Review the real launch, game loop, menu, transitions and win/loss where applicable. Record evidence and approval in the vision.
-- Final readiness requires valid approved designs, completed applicable phases, no required decisions or unauthorized placeholders remaining, and the agreed release checks. Run the integrated trial and build or export if in scope. Record explicit final approval for the verified result. Only then report **Game complete**.
+- Final readiness requires valid approved designs, completed applicable phases, verified in-game use of required assets, no required decisions or unauthorized placeholders remaining, and the agreed release checks. The final review verifies the integrated result; it is not the first integration pass.
+- Run the integrated trial and, when in scope, build or export and launch the actual package on the agreed target. Record the tested revision or artifact identity, the results and any required manual checks. Do not approve with required checks open. Reverify affected checks and obtain fresh approval if the reviewed result changes. Only then report **Game complete**.
 - A no-target review can check and report blockers. Global approvals never approve unfinished specs. A pending or stale global approval on otherwise ready work means **ready for approval**.
 
 ## Changes, bugs and tuning
