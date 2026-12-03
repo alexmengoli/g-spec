@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.3.0 — 2026-12-03
+
+- Present each spec’s design, graybox test, and refinement scope for explicit confirmation before design approval.
+- Record why a phase is inapplicable and keep partial scope confirmations available when review resumes.
+- Ship [the 1.2.1 to 1.3.0 migration](migrations/v1.2.1-to-v1.3.0.md).
+
 ## 1.2.1 — 2026-12-01
 
 - Integrate delivered assets into eligible game consumers without waiting for unrelated refinement.

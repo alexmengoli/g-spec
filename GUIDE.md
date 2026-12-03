@@ -43,6 +43,16 @@ Start with core discovery when the goal is an early playtest. Authorize a small 
 - The level owns playable geometry such as routes, clearances, staging areas, and colliders. Give a shared layout with its own playtest a level spec such as `levels/yard-layout`. The campaign owns shift order, difficulty, per-shift placements and route validation. When a campaign uses a shared layout, declare the dependency on the layout phase it consumes.
 - Gameplay owns behavior and physical interfaces. Put the simple shapes needed to test them in that gameplay spec’s implementation. Similarly, use primitives for playable level geometry. Create an asset spec when a final deliverable needs its own production or acceptance, such as an editable forklift model and its game export. Refer to the approved gameplay or level constraints from the asset spec.
 
+## Confirm phase scope at design review
+
+- For every new spec, record and present three short phase scope bullets keyed to the spec ID. Reuse its requirements and checks for details.
+- **Draft / Design** states the decisions or contract the user is approving now.
+- **Graybox / Test** states what will be built with placeholders and what the user will test or observe.
+- **Refinement** states what will be finished and how the final result will be verified. Detailed deferred choices can stay open with their due phase.
+- Use all three phases when they apply. If graybox or refinement is N/A, give a short reason in the proposed scope and use `not_applicable` in the metadata for the agreed scope. Use `refinement_executor: none` if refinement is N/A.
+- Invite the user to confirm or revise each phase of each spec. One explicit approval can cover the full presented scope of one or more named specs. Keep a spec in draft while any scope confirmation or required design approval is open. Record outstanding confirmations for the next session and show any revised scope before asking for approval again.
+- Scope approval agrees what each phase will cover. Graybox and refinement completion still require verification and explicit approval of their respective results.
+
 ## Readiness and graph checks
 
 - Before writing project data in an initialized project, compare the vision's `project_version` with `.g-spec/framework/VERSION`. If they differ or the project version is missing, follow [the migration steps](migrations/README.md).

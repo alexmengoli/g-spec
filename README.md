@@ -70,7 +70,7 @@ flowchart TD
 | Command | What it does |
 | --- | --- |
 | `$g-spec-init` | Save the original game vision and set up the project’s documentation. |
-| `$g-spec-discover` | Turn design decisions into specs with dependencies and acceptance criteria for your approval. |
+| `$g-spec-discover` | Draft specs and ask you to confirm what design, graybox testing, and refinement will cover for each. |
 | `$g-spec-graybox <spec>` | Build and test one approved feature with placeholders. Run without a spec to review the integrated prototype before moving to final production. |
 | `$g-spec-change <spec>` | Propose a change to an approved spec and review its impact before applying it. |
 | `$g-spec-asset <spec>` | Produce one approved asset through sketch, technical checks, visual review, and delivery. |

@@ -14,6 +14,12 @@ dependencies:
 
 - R1: [Describe one observable outcome.]
 
+## Phase scope
+
+- Design: [Decision or contract to agree on.]
+- Graybox: [Playable outcome and how to test it, or N/A with a reason.]
+- Refinement: [Final outcome and how to verify it, or N/A with a reason.]
+
 ## Checks
 
 - G-AC1 (R1): [Graybox check and expected result.]
