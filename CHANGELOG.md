@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.4.0 — 2026-12-08
+
+- Ask for variant count and guidance before sketching a visual draft. Default to four variants, including for 3D concepts. Model only the approved direction.
+- Ship [the 1.3.0 to 1.4.0 migration](migrations/v1.3.0-to-v1.4.0.md).
+
 ## 1.3.0 — 2026-12-03
 
 - Present each spec’s design, graybox test, and refinement scope for explicit confirmation before design approval.

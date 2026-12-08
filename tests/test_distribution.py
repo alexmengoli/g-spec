@@ -62,6 +62,7 @@ class DistributionTests(unittest.TestCase):
                 *(f"skills/{name}/SKILL.md" for name in SKILLS),
                 "migrations/README.md", "migrations/v1.0.0-to-v1.1.0.md", "migrations/v1.1.0-to-v1.2.0.md",
                 "migrations/v1.2.0-to-v1.2.1.md", "migrations/v1.2.1-to-v1.3.0.md",
+                "migrations/v1.3.0-to-v1.4.0.md",
                 "skills/g-spec-discover/references/interview.md",
                 "templates/AGENTS.md", "templates/spec.md", "templates/vision.md",
                 "tools/_asset_paths.py", "tools/_raster.py", "tools/_blend.py",

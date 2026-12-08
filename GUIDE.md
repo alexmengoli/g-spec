@@ -53,6 +53,14 @@ Start with core discovery when the goal is an early playtest. Authorize a small 
 - Invite the user to confirm or revise each phase of each spec. One explicit approval can cover the full presented scope of one or more named specs. Keep a spec in draft while any scope confirmation or required design approval is open. Record outstanding confirmations for the next session and show any revised scope before asking for approval again.
 - Scope approval agrees what each phase will cover. Graybox and refinement completion still require verification and explicit approval of their respective results.
 
+## Visual draft variants
+
+- Before creating or revising a visual draft, ask in one prompt how many variants the user wants and whether they have references, guidelines or details to account for. Carry forward applicable answers and ask only about what is still open.
+- Offer four variants by default for each visual draft, including UI wireframes, HUD and menu mockups, and concept sketches for 2D and 3D assets. Use the default when the user wants to proceed without choosing a count.
+- For a 3D asset, compare directions using inexpensive concept sketches. After the user approves a direction, build only the model for that direction.
+- Show the variants together with clear labels and ask which direction to carry forward as part of the relevant review. Use the approved direction for implementation or asset production.
+- Apply this rule to visual drafts. Text-only specs, runtime captures, and review of an existing candidate follow their usual workflow.
+
 ## Readiness and graph checks
 
 - Before writing project data in an initialized project, compare the vision's `project_version` with `.g-spec/framework/VERSION`. If they differ or the project version is missing, follow [the migration steps](migrations/README.md).

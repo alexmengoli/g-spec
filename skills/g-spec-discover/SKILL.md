@@ -13,6 +13,7 @@ description: Interview the user about a game vision, write modular g-spec contra
 - Give each outcome one owner. Put deferred work in a short note.
 - Before presenting a draft, cut repetition and shorten bullets over 100 prose characters.
 - Derive real phase dependencies. Prefer a design edge when only a contract is needed. Inspect metadata for missing references, invalid phases and cycles, including implicit edges in the GUIDE. Resolve cycles by revisiting boundaries or asking a design question.
+- When a visual draft helps settle design, such as a HUD wireframe or menu mockup, follow the installed GUIDE's Visual draft variants section before drawing it. Record the chosen direction with the owning spec.
 - Present each draft ID and link with its three proposed phase scopes from the GUIDE. Explain what the user is agreeing to for this spec, including open choices and dependencies that affect it.
 - Ask the user to confirm each phase scope or say what to change or mark N/A. Accept explicit approval of the whole presented scope together, including across offered drafts. Record outstanding scope confirmations in the draft so review can resume. Revise and re-present changed scope.
 - Resolve Required design and graybox decisions before design approval. Save `design: approved` only for drafts whose latest full phase scope and design the user has explicitly approved. Track partial approvals individually.
